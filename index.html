@@ -48,7 +48,20 @@ th{font-weight:600;background:var(--soft);font-size:13px;cursor:default}th[data-
 @media(max-width:900px){.calwrap{grid-template-columns:1fr}.hide-sm{display:none}}
 /* Telefon */
 .tscroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+/* Stüdyo */
+.st-head{display:flex;align-items:center;gap:8px;margin-bottom:8px}.st-head .sp{flex:1}
+#chat{border:1px solid var(--line);border-radius:12px;padding:12px;height:calc(100vh - 250px);min-height:320px;overflow:auto;background:var(--soft);display:flex;flex-direction:column;gap:8px}
+.msg{max-width:82%;padding:9px 12px;border-radius:12px;white-space:pre-wrap;word-wrap:break-word;line-height:1.45}
+.msg.user{align-self:flex-end;background:var(--navy);color:#fff;border-bottom-right-radius:4px}
+.msg.assistant{align-self:flex-start;background:#fff;border:1px solid var(--line);border-bottom-left-radius:4px}
+.msg.status{align-self:flex-start;color:var(--mut);font-style:italic;background:none;padding:2px 4px}
+.msg.error{align-self:flex-start;background:var(--badbg);color:var(--bad)}
+.msg.video{align-self:flex-start;background:#fff;border:1px solid var(--line);padding:8px}
+.msg.video video{display:block;width:min(300px,70vw);aspect-ratio:9/16;border-radius:8px;background:#000;margin:6px 0}
+.msg time{display:block;font-size:11px;opacity:.6;margin-top:3px}
+#stf{display:flex;gap:8px;margin-top:8px}#stf textarea{flex:1;font:inherit;font-size:16px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;resize:none}
 @media(max-width:640px){
+#chat{height:calc(100dvh - 230px)}.msg{max-width:92%}
   body{font-size:15px}
   header{padding:10px 12px;gap:8px}header b{font-size:15px}#acct{display:none}
   nav{order:3;width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:2px}nav::-webkit-scrollbar{display:none}
@@ -91,7 +104,7 @@ th{font-weight:600;background:var(--soft);font-size:13px;cursor:default}th[data-
 </div>
 <div id="app" hidden>
 <header><b>SAAT101</b>
-  <nav><button data-t="posts" class="on">Gönderiler</button><button data-t="cal">Takvim</button><button data-t="stats">Performans</button><button data-t="plan">Planlama</button><button data-t="logs">Loglar</button></nav>
+  <nav><button data-t="studio">Stüdyo</button><button data-t="posts" class="on">Gönderiler</button><button data-t="cal">Takvim</button><button data-t="stats">Performans</button><button data-t="plan">Planlama</button><button data-t="logs">Loglar</button></nav>
   <span class="sp"></span><span id="acct" class="muted"></span>
   <button class="btn sm" onclick="connect('tt_auth_url')">TikTok bağla</button><button class="btn sm" onclick="sb.auth.signOut().then(()=>location.reload())">Çıkış</button>
 </header>
@@ -150,6 +163,12 @@ th{font-weight:600;background:var(--soft);font-size:13px;cursor:default}th[data-
   </section>
 
   <section id="t-logs" hidden><table id="logs"></table></section>
+  <!-- STÜDYO: Claude ile sohbet -->
+  <section id="t-studio" hidden>
+    <div class="st-head"><b>Stüdyo</b><span id="agent" class="lbl">ajan ?</span><span class="sp"></span><button class="btn sm" onclick="stSend('/yeni')">Yeni sohbet</button><button class="btn sm" onclick="stSend('/dur')">Dur</button></div>
+    <div id="chat"></div>
+    <form id="stf" onsubmit="event.preventDefault();stSend()"><textarea id="stm" rows="2" placeholder="Örn: sıradaki videoyu yap"></textarea><button class="btn pri">Gönder</button></form>
+  </section>
 </main>
 </div>
 <div id="shade" onclick="closeD()"></div>
@@ -389,8 +408,34 @@ async function doReplan(dry){
 async function loadLogs(){const {data}=await sb.from('logs').select('*').order('at',{ascending:false}).limit(200);
   $('#logs').innerHTML='<tr><th>Zaman</th><th>Seviye</th><th>Kaynak</th><th>Mesaj</th></tr>'+(data||[]).map(l=>`<tr><td>${fmt(l.at)}</td><td class="${l.level==='error'?'err':''}">${l.level}</td><td>${esc(l.source)}</td><td>${esc(l.message)}</td></tr>`).join('')}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('main section').forEach(s=>s.hidden=s.id!=='t-'+b.dataset.t);
-  ({logs:loadLogs,stats:renderStats,plan:renderPlan,cal:renderCal})[b.dataset.t]?.()});
+  ({logs:loadLogs,stats:renderStats,plan:renderPlan,cal:renderCal,studio:stLoad})[b.dataset.t]?.()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeD()});
+// ---- STÜDYO ----
+let stLast=0, stTimer=null; const stUrls={};
+const stTime=d=>new Date(d).toLocaleTimeString('tr-TR',{timeZone:TZ,hour:'2-digit',minute:'2-digit'});
+async function stLoad(){
+  clearTimeout(stTimer);
+  if($('#t-studio').hidden)return;
+  const {data}=await sb.from('studio_messages').select('*').order('id',{ascending:false}).limit(120);
+  const rows=(data||[]).reverse(), C=$('#chat'), atEnd=C.scrollHeight-C.scrollTop-C.clientHeight<60, sig=rows.map(r=>r.id+':'+r.content.length).join();
+  if(sig!==C.dataset.sig){C.dataset.sig=sig;
+    C.innerHTML=rows.map(r=>r.role==='video'?`<div class="msg video"><b>🎬 ${esc(r.content)}</b><video controls playsinline preload="metadata" data-path="${esc(r.meta.storage_path)}"></video><button class="btn sm pri" onclick="stPost('${r.meta.post_id}')">Gönderiyi aç · onayla</button><time>${stTime(r.created_at)}</time></div>`
+      :`<div class="msg ${r.role}">${esc(r.content)}${r.role==='status'?'':`<time>${stTime(r.created_at)}</time>`}</div>`).join('')||'<div class="muted">Henüz mesaj yok. Örn: "sıradaki videoyu yap"</div>';
+    C.querySelectorAll('video[data-path]').forEach(async v=>{const p=v.dataset.path;stUrls[p]??=(await sb.storage.from('videos').createSignedUrl(p,6*3600)).data?.signedUrl;if(stUrls[p])v.src=stUrls[p]+'#t=2.6'});
+    if(atEnd||rows.at(-1)?.id!==stLast)C.scrollTop=C.scrollHeight; stLast=rows.at(-1)?.id||0}
+  const {data:a}=await sb.from('settings').select('value').eq('key','studio_agent').maybeSingle();
+  let ag={};try{ag=JSON.parse(a?.value||'{}')}catch{}
+  const on=ag.seen&&Date.now()-new Date(ag.seen)<70e3, el=$('#agent');
+  el.textContent=on?(ag.busy?'ajan çalışıyor':'ajan hazır'):'ajan kapalı'+(ag.seen?' · son '+fmt(ag.seen):'');el.className='lbl '+(on?'l-approved':'l-failed');
+  stTimer=setTimeout(stLoad,document.hidden?15000:3000);
+}
+async function stSend(t){
+  const m=(t??$('#stm').value).trim(); if(!m)return;
+  const {error}=await sb.from('studio_messages').insert({role:'user',content:m});
+  if(error)return toast(error.message); if(t==null)$('#stm').value=''; stLoad();
+}
+async function stPost(id){if(!posts.find(x=>x.id===id))await load();openD(id)}
+document.addEventListener('keydown',e=>{if(e.target.id==='stm'&&e.key==='Enter'&&!e.shiftKey&&matchMedia('(pointer:fine)').matches){e.preventDefault();stSend()}});
 async function start(){$('#login').hidden=true;$('#app').hidden=false;await load();loadTT().then(()=>{});setInterval(()=>{if(!$('#drawer').classList.contains('open'))load()},60000)}
 sb.auth.getSession().then(({data})=>data.session?start():$('#login').hidden=false);
 </script>
