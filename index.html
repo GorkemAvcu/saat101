@@ -104,7 +104,7 @@ th{font-weight:600;background:var(--soft);font-size:13px;cursor:default}th[data-
 </div>
 <div id="app" hidden>
 <header><b>SAAT101</b>
-  <nav><button data-t="studio">Stüdyo</button><button data-t="posts" class="on">Gönderiler</button><button data-t="cal">Takvim</button><button data-t="stats">Performans</button><button data-t="plan">Planlama</button><button data-t="logs">Loglar</button></nav>
+  <nav><button data-t="studio">Stüdyo</button><button data-t="posts" class="on">Gönderiler</button><button data-t="cal">Takvim</button><button data-t="stats">Performans</button><button data-t="growth">Büyüme</button><button data-t="plan">Planlama</button><button data-t="logs">Loglar</button></nav>
   <span class="sp"></span><span id="acct" class="muted"></span>
   <button class="btn sm" onclick="connect('tt_auth_url')">TikTok bağla</button><button class="btn sm" onclick="sb.auth.signOut().then(()=>location.reload())">Çıkış</button>
 </header>
@@ -152,14 +152,22 @@ th{font-weight:600;background:var(--soft);font-size:13px;cursor:default}th[data-
     <div class="card"><h3>Yayın saatleri (İstanbul)</h3>
       <div class="row">Aktif slotlar: <b id="curSlots"></b></div>
       <div class="row" style="margin-top:8px"><span>Günde</span><input id="perDay" type="number" min="1" max="5" style="width:64px"><span>gönderi</span>
-        <span style="margin-left:14px">Aday saatler</span><input id="cands" style="width:340px" placeholder="15:30, 19:30, 12:30">
+        <span style="margin-left:14px">Aday saatler</span><input id="cands" style="width:340px" placeholder="12:00, 16:00, 20:00">
         <label class="row"><input type="checkbox" id="auto" style="width:auto"> Haftalık otomatik yeniden planla (Pzt 03:30)</label>
         <button class="btn sm" onclick="saveSettings()">Kaydet</button></div>
-      <p class="muted">Sistem her slotun ortalama izlenmesini takip eder. Bir slotta en az 3 gönderi birikince en iyi saatler seçilir; her 4. gün bir aday saat denenir. Veri azken araştırma sırası kullanılır.</p>
-      <div class="row"><button class="btn sm" onclick="doReplan(true)">Önizle</button><button class="btn sm pri" onclick="doReplan(false)">Sıradakileri yeniden planla</button></div>
+      <p class="muted">Sistem her slotun ortalama izlenmesini takip eder. Bir slotta en az 3 gönderi birikince en iyi saatler seçilir; haftada bir gün son slotta aday saat denenir. Uzun (45 sn) videolar 20:00 slotuna, kısa videolar diğer slotlara yerleşir. Veri azken araştırma sırası kullanılır.</p>
+      <div class="row"><button class="btn sm" onclick="doReplan(true)">Önizle</button><button class="btn sm pri" onclick="doReplan(false)">Sıradakileri yeniden planla</button><label class="row"><input type="checkbox" id="rToday" checked style="width:auto"> Bugünden başla</label></div>
       <div id="replanOut" style="margin-top:10px"></div>
     </div>
     <div class="card"><h3>Saat dilimine göre performans (Instagram, 90 gün)</h3><div id="slotbars"></div><table id="slots" style="margin-top:26px"></table></div>
+  </section>
+
+  <!-- BÜYÜME -->
+  <section id="t-growth" hidden>
+    <div class="kpi" id="gkpi"></div>
+    <div class="card"><h3>Karma: hedef / sıradaki 30 gün</h3><div id="gmix"></div><p class="muted">Format: S 15–20 sn · O 25–30 sn · U 45 sn. Kategori: Ş şaşırtıcı · K karşılaştırma · T teknik · L lüks. Hedefler her pazartesi 72 saatlik sonuçlara göre en çok ±10 puan kayar.</p></div>
+    <div class="card"><h3>24 / 72 saat sonuçları</h3><table id="gwin"></table></div>
+    <div class="card"><h3>Viral açılardan fikirler (3× kuralı)</h3><table id="gideas"></table></div>
   </section>
 
   <section id="t-logs" hidden><table id="logs"></table></section>
@@ -187,7 +195,7 @@ const fromLoc=v=>v?new Date(v+':00+03:00').toISOString():null;
 const ST={draft:'TASLAK',approved:'SIRADA',publishing:'YAYINLANIYOR',published:'PAYLAŞILDI',failed:'HATA',canceled:'İPTAL'};
 const label=p=>{const w=p.status==='published'?p.published_at:p.scheduled_at;return `<span class="lbl l-${p.status}">${ST[p.status]}${w&&p.status!=='draft'&&p.status!=='canceled'?' · '+fmt(w):''}</span>${p.status==='draft'&&p.scheduled_at?` <span class="muted">${fmt(p.scheduled_at)} (onaysız)</span>`:''}`};
 const editable=p=>['draft','approved','failed'].includes(p.status);
-const slots=()=>JSON.parse(settings.ig_slots||'["15:30","19:30"]');
+const slots=()=>JSON.parse(settings.ig_slots||'["12:00","16:00","20:00"]');
 
 async function login(){const {error}=await sb.auth.signInWithPassword({email:$('#em').value,password:$('#pw').value});error?$('#lerr').textContent=error.message:start()}
 async function api(body){const {data,error}=await sb.functions.invoke('api',{body});if(error){const m=(await error.context?.json?.().catch(()=>null))?.error||error.message;toast('Hata: '+m);throw error}return data}
@@ -219,7 +227,7 @@ document.addEventListener('change',e=>{const k=e.target.dataset?.tt;if(!k||k==='
 /* ---------- Veri ---------- */
 async function load(){
   const [p,m,a,s]=await Promise.all([
-    sb.from('posts').select('*,videos(title,storage_path,duration_s,size_bytes)'),
+    sb.from('posts').select('*,videos(title,storage_path,duration_s,size_bytes,category,format,hook)'),
     sb.from('latest_metrics').select('*'), sb.from('accounts').select('platform,username'), sb.from('settings').select('*')]);
   posts=p.data||[]; metrics=Object.fromEntries((m.data||[]).map(x=>[x.post_id,x])); settings=Object.fromEntries((s.data||[]).map(x=>[x.key,x.value]));
   const tk=(a.data||[]).find(y=>y.platform==='tiktok');$('#acct').textContent=`IG: Upload-Post · TikTok: ${tk?tk.username||'bağlı':'bağlı değil'}`;
@@ -243,7 +251,7 @@ function render(){
   $('#empty').hidden=rows.length>0;
   $('#list').innerHTML=rows.map(p=>{const mt=metrics[p.id];return `<tr class="r">
     <td><input type="checkbox" data-id="${p.id}" ${sel.has(p.id)?'checked':''}></td>
-    <td><b style="cursor:pointer" onclick="openD('${p.id}')">${esc(p.videos?.title)}</b>${p.last_error&&p.status==='failed'?`<div class="err">${esc(p.last_error).slice(0,120)}</div>`:''}</td>
+    <td><b style="cursor:pointer" onclick="openD('${p.id}')">${esc(p.videos?.title)}</b>${fmtOf(p.videos)?` <span class="muted">${[fmtOf(p.videos),p.videos?.category].filter(Boolean).join(' · ')}</span>`:''}${p.last_error&&p.status==='failed'?`<div class="err">${esc(p.last_error).slice(0,120)}</div>`:''}</td>
     <td><span class="pl">${p.platform==='tiktok'?'TikTok':'Instagram'}</span></td>
     <td>${label(p)}</td>
     <td class="hide-sm">${nf(mt?.views)}</td>
@@ -383,9 +391,29 @@ async function renderStats(){
   $('#stats').innerHTML='<tr><th>Video</th><th>Platform</th><th>Paylaşım</th><th>İzlenme</th><th>Erişim</th><th>Beğeni</th><th>Yorum</th><th>Paylaşım</th><th>Kayıt</th></tr>'+pub.sort((a,b)=>(metrics[b.id]?.views||0)-(metrics[a.id]?.views||0)).map(p=>{const m=metrics[p.id]||{};return `<tr><td>${p.permalink?`<a href="${esc(p.permalink)}" target=_blank>${esc(p.videos?.title)}</a>`:esc(p.videos?.title)}</td><td><span class="pl">${p.platform==='tiktok'?'TikTok':'IG'}</span></td><td>${fmt(p.published_at)}</td>${['views','reach','likes','comments','shares','saves'].map(k=>`<td>${nf(m[k])}</td>`).join('')}</tr>`}).join('');
 }
 
+/* ---------- Büyüme ---------- */
+const FMT={S:'Kısa 15–20',O:'Orta 25–30',U:'Uzun 45'},CAT={'Ş':'Şaşırtıcı',K:'Karşılaştırma',T:'Teknik',L:'Lüks'};
+const fmtOf=v=>v?.format||(v?.duration_s>=40?'U':v?.duration_s>=22?'O':v?.duration_s?'S':null);
+async function renderGrowth(){
+  const st=settings.growth_start||'2026-12-05',N=+(settings.growth_days||30),day=Math.floor((Date.now()-new Date(st+'T00:00:00+03:00'))/864e5)+1;
+  const [w,v,i]=await Promise.all([sb.from('post_windows').select('*').eq('platform','instagram').order('published_at',{ascending:false}).limit(120),sb.from('viral_posts').select('post_id,ratio'),sb.from('ideas').select('*').order('created_at',{ascending:false}).limit(100)]);
+  const W=w.data||[],vir=Object.fromEntries((v.data||[]).map(x=>[x.post_id,x.ratio])),avg=k=>{const a=W.filter(x=>x[k]!=null);return a.length?a.reduce((s,x)=>s+ +x[k],0)/a.length:null};
+  const pub=posts.filter(p=>p.platform==='instagram'&&p.status==='published'&&new Date(p.published_at)>=new Date(st+'T00:00:00+03:00')).length;
+  $('#gkpi').innerHTML=[['Büyüme günü',day<1?'başlamadı':Math.min(day,N)+' / '+N],['Paylaşılan (dönem)',nf(pub)+' / '+nf(N*3)],['Ort. 72 sa izlenme',nf(Math.round(avg('views_72')||0))],['Ort. izlenme oranı',avg('watch_pct_72')!=null?avg('watch_pct_72').toFixed(1)+'%':'—'],['Paylaş+kaydet',avg('share_save_pct_72')!=null?avg('share_save_pct_72').toFixed(2)+'%':'—'],['Viral (3×)',Object.keys(vir).length]]
+    .map(([k,x])=>`<div><span class="muted">${k}</span><b>${x}</b></div>`).join('');
+  const q=posts.filter(p=>p.platform==='instagram'&&['approved','draft'].includes(p.status)&&p.scheduled_at&&new Date(p.scheduled_at)<Date.now()+30*864e5);
+  const mix=(tg,key,names)=>{const t=JSON.parse(tg||'{}'),c={};q.forEach(p=>{const x=key(p.videos);if(x)c[x]=(c[x]||0)+1});const n=q.length||1;
+    return Object.keys(t).map(k=>`<div class="row" style="gap:8px;margin:3px 0"><span style="width:120px">${names[k]}</span><div style="flex:1;background:var(--soft);border-radius:6px;height:14px;position:relative"><div style="position:absolute;inset:0 auto 0 0;width:${Math.round(100*(c[k]||0)/n)}%;background:#2b4fb3;border-radius:6px"></div><div style="position:absolute;top:-3px;bottom:-3px;left:${t[k]}%;border-left:2px solid #c94f48"></div></div><span class="muted" style="width:110px">${Math.round(100*(c[k]||0)/n)}% / hedef ${t[k]}%</span></div>`).join('')};
+  $('#gmix').innerHTML=`<b>Format</b>${mix(settings.mix_format,fmtOf,FMT)}<b style="display:block;margin-top:8px">Kategori</b>${mix(settings.mix_category,x=>x?.category,CAT)}<div class="muted">Sıradaki ${q.length} gönderi · kırmızı çizgi hedef</div>`;
+  $('#gwin').innerHTML='<tr><th>Video</th><th>Tür</th><th>Paylaşım</th><th>İzl. 24</th><th>İzl. 72</th><th>İzlenme %</th><th>Payl.+Kayıt %</th></tr>'+(W.length?W.map(r=>`<tr><td>${esc(r.title)}${vir[r.post_id]?` <span class="lbl l-published">${vir[r.post_id]}× VİRAL</span>`:''}</td><td>${[r.format||fmtOf(r),r.category].filter(Boolean).join(' · ')}</td><td>${fmt(r.published_at)}</td><td>${nf(r.views_24)}</td><td>${nf(r.views_72)}</td><td>${r.watch_pct_72??'—'}</td><td>${r.share_save_pct_72??'—'}</td></tr>`).join(''):'<tr><td colspan=7 class="muted">Paylaşımdan 24 ve 72 saat sonra otomatik ölçülür.</td></tr>');
+  const I=i.data||[],IS={new:'YENİ',planned:'PLANLANDI',done:'YAPILDI',dropped:'ATILDI'};
+  $('#gideas').innerHTML='<tr><th>Fikir</th><th>Açı</th><th>Tür</th><th>Durum</th><th></th></tr>'+(I.length?I.map(x=>`<tr><td>${esc(x.title)}</td><td>${esc(x.angle)}</td><td>${[x.format,x.category].filter(Boolean).join(' · ')}</td><td>${IS[x.status]}</td><td>${['planned','done','dropped'].filter(s=>s!==x.status).map(s=>`<button class="btn sm" onclick="ideaSet(${x.id},'${s}')">${IS[s]}</button>`).join(' ')}</td></tr>`).join(''):'<tr><td colspan=5 class="muted">Bir video önceki 20 paylaşımın ortalamasının 3 katını geçince 3 yeni açı burada belirir.</td></tr>');
+}
+async function ideaSet(id,status){const {error}=await sb.from('ideas').update({status}).eq('id',id);error?toast(error.message):renderGrowth()}
+
 /* ---------- Planlama ---------- */
 async function renderPlan(){
-  $('#curSlots').textContent=slots().join(' · ');$('#perDay').value=settings.ig_per_day||2;
+  $('#curSlots').textContent=slots().join(' · ');$('#perDay').value=settings.ig_per_day||3;
   $('#cands').value=JSON.parse(settings.ig_slot_candidates||'[]').join(', ');$('#auto').checked=settings.ig_autoplan!=='false';
   const {data}=await sb.from('slot_performance').select('*').eq('platform','instagram').order('slot');
   const mx=Math.max(1,...(data||[]).map(r=>r.avg_views||0));
@@ -394,12 +422,12 @@ async function renderPlan(){
 }
 async function saveSettings(){
   const c=$('#cands').value.split(/[,\s]+/).filter(s=>/^\d{2}:\d{2}$/.test(s));if(c.length<1)return toast('Aday saatleri SS:DD biçiminde yaz');
-  const rows=[{key:'ig_slot_candidates',value:JSON.stringify(c)},{key:'ig_per_day',value:String(Math.max(1,+$('#perDay').value||2))},{key:'ig_autoplan',value:String($('#auto').checked)}];
+  const rows=[{key:'ig_slot_candidates',value:JSON.stringify(c)},{key:'ig_per_day',value:String(Math.max(1,+$('#perDay').value||3))},{key:'ig_autoplan',value:String($('#auto').checked)}];
   const {error}=await sb.from('settings').upsert(rows);error?toast(error.message):toast('Kaydedildi');load();
 }
 async function doReplan(dry){
   if(!dry&&!confirm('Sıradaki Instagram gönderileri yeni slotlara göre yeniden dağıtılacak. Devam?'))return;
-  const r=await api({action:'replan',dry});const byId=Object.fromEntries(posts.map(p=>[p.id,p]));
+  const r=await api({action:'replan',dry,today:$('#rToday').checked});const byId=Object.fromEntries(posts.map(p=>[p.id,p]));
   $('#replanOut').innerHTML=`<div class="muted">Seçilen slotlar: <b>${r.slots.join(' · ')}</b> · keşif: ${r.explore||'—'} · sıralama: ${r.ranked.join(' > ')}</div>`+
     (r.moves.length?`<table style="margin-top:6px"><tr><th>Video</th><th>Şimdi</th><th>Yeni</th></tr>${r.moves.map(m=>`<tr><td>${esc(byId[m.id]?.videos?.title)}</td><td>${fmt(m.from)}</td><td>${fmt(m.to)}</td></tr>`).join('')}</table>`:'<div class="muted">Sırada gönderi yok.</div>');
   if(!dry){toast('Yeniden planlandı');load()}
@@ -408,7 +436,7 @@ async function doReplan(dry){
 async function loadLogs(){const {data}=await sb.from('logs').select('*').order('at',{ascending:false}).limit(200);
   $('#logs').innerHTML='<tr><th>Zaman</th><th>Seviye</th><th>Kaynak</th><th>Mesaj</th></tr>'+(data||[]).map(l=>`<tr><td>${fmt(l.at)}</td><td class="${l.level==='error'?'err':''}">${l.level}</td><td>${esc(l.source)}</td><td>${esc(l.message)}</td></tr>`).join('')}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('main section').forEach(s=>s.hidden=s.id!=='t-'+b.dataset.t);
-  ({logs:loadLogs,stats:renderStats,plan:renderPlan,cal:renderCal,studio:stLoad})[b.dataset.t]?.()});
+  ({logs:loadLogs,stats:renderStats,plan:renderPlan,growth:renderGrowth,cal:renderCal,studio:stLoad})[b.dataset.t]?.()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeD()});
 // ---- STÜDYO ----
 let stLast=0, stTimer=null; const stUrls={};
