@@ -414,7 +414,7 @@ async function renderStats(){
 }
 
 /* ---------- Büyüme ---------- */
-const FMT={S:'Kısa 15–20',O:'Orta 25–30',U:'Uzun 45'},CAT={'Ş':'Şaşırtıcı',K:'Karşılaştırma',T:'Teknik',L:'Lüks'};
+const FMT={S:'Kısa',O:'Orta',U:'Uzun'},CAT={'Ş':'Şaşırtıcı',K:'Karşılaştırma',T:'Teknik',L:'Lüks',B:'Bilgi',M:'Magazin/Trend'};
 const fmtOf=v=>v?.format||(v?.duration_s>=40?'U':v?.duration_s>=22?'O':v?.duration_s?'S':null);
 async function renderGrowth(){
   const st=settings.growth_start||'2026-12-05',N=+(settings.growth_days||30),day=Math.floor((Date.now()-new Date(st+'T00:00:00+03:00'))/864e5)+1;
