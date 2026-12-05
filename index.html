@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SAAT101 · Yönetim Paneli</title>
+<title>Stüdyo · Yönetim Paneli</title>
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
@@ -98,12 +98,12 @@ th{font-weight:600;background:var(--soft);font-size:13px;cursor:default}th[data-
 </head>
 <body>
 <div id="login" hidden>
-  <h2>SAAT101 Yönetim Paneli</h2>
+  <h2>Stüdyo Yönetim Paneli</h2>
   <input id="em" type="email" placeholder="E-posta"><input id="pw" type="password" placeholder="Şifre">
   <button class="btn pri" onclick="login()">Giriş</button><div id="lerr" class="err"></div>
 </div>
 <div id="app" hidden>
-<header><b>SAAT101</b>
+<header><select id="prj" title="Proje" onchange="setPrj(this.value)" style="font-weight:700;font-size:15px;border-width:2px"></select><button class="btn sm" onclick="newPrj()" title="Yeni proje">＋</button>
   <nav><button data-t="studio">Stüdyo</button><button data-t="posts" class="on">Gönderiler</button><button data-t="cal">Takvim</button><button data-t="stats">Performans</button><button data-t="growth">Büyüme</button><button data-t="plan">Planlama</button><button data-t="logs">Loglar</button></nav>
   <span class="sp"></span><span id="acct" class="muted"></span>
   <button class="btn sm" onclick="connect('tt_auth_url')">TikTok bağla</button><button class="btn sm" onclick="sb.auth.signOut().then(()=>location.reload())">Çıkış</button>
@@ -184,6 +184,28 @@ th{font-weight:600;background:var(--soft);font-size:13px;cursor:default}th[data-
 <div id="toast"></div>
 <script>
 const TZ='Europe/Istanbul', sb=supabase.createClient(CONFIG.url, CONFIG.anonKey);
+// ---- Çoklu proje: proje tablolarına yapılan tüm sorgular seçili projeyle süzülür ----
+let PRJ=localStorage.getItem('prj')||'saat101', PROJECTS=[];
+const PT=new Set(['posts','videos','accounts','settings','account_stats','logs','studio_messages','ideas','post_windows','viral_posts','slot_performance']);
+const _from=sb.from.bind(sb);
+sb.from=t=>{const q=_from(t);if(!PT.has(t))return q;const add=o=>Array.isArray(o)?o.map(x=>({...x,project:PRJ})):{...o,project:PRJ};
+  return{select:(...a)=>q.select(...a).eq('project',PRJ),update:(o,...a)=>q.update(o,...a).eq('project',PRJ),delete:(...a)=>q.delete(...a).eq('project',PRJ),
+    insert:(o,opt)=>q.insert(add(o),opt),upsert:(o,opt)=>q.upsert(add(o),{...(t==='settings'?{onConflict:'project,key'}:{}),...opt})}};
+async function loadPrj(){
+  const {data}=await _from('projects').select('*').order('created_at');PROJECTS=data||[];
+  if(!PROJECTS.find(p=>p.id===PRJ))PRJ=PROJECTS[0]?.id||'saat101';
+  $('#prj').innerHTML=PROJECTS.map(p=>`<option value="${p.id}" ${p.id===PRJ?'selected':''}>${esc(p.name)}${p.active?'':' (pasif)'}</option>`).join('');
+  const cur=PROJECTS.find(p=>p.id===PRJ);document.title=(cur?.name||'Stüdyo')+' · Yönetim Paneli';
+  document.documentElement.style.setProperty('--navy',cur?.color||'#14234a');
+}
+function setPrj(id){localStorage.setItem('prj',id);location.reload()}
+async function newPrj(){
+  const name=prompt('Yeni proje adı (ör. Mutfak101):');if(!name)return;
+  const id=(prompt('Kısa kimlik (küçük harf, tire):',name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''))||'').trim();if(!id)return;
+  const handle=prompt('Hesap adı (ör. @mutfak101):')||null,topic=prompt('Konu (ör. mutfak kültürü):')||null,up=prompt('Upload-Post profil adı (Instagram):')||null;
+  const {error}=await sb.rpc('create_project',{p_id:id,p_name:name,p_handle:handle,p_topic:topic,p_uploadpost_user:up});
+  if(error)return toast(error.message);setPrj(id);
+}
 let posts=[], metrics={}, settings={}, sel=new Set(), mo=0, fst='', sortK='when', sortD=1;
 const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const toast=m=>{const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(t._);t._=setTimeout(()=>t.style.display='none',3500)};
@@ -198,7 +220,7 @@ const editable=p=>['draft','approved','failed'].includes(p.status);
 const slots=()=>JSON.parse(settings.ig_slots||'["12:00","16:00","20:00"]');
 
 async function login(){const {error}=await sb.auth.signInWithPassword({email:$('#em').value,password:$('#pw').value});error?$('#lerr').textContent=error.message:start()}
-async function api(body){const {data,error}=await sb.functions.invoke('api',{body});if(error){const m=(await error.context?.json?.().catch(()=>null))?.error||error.message;toast('Hata: '+m);throw error}return data}
+async function api(body){const {data,error}=await sb.functions.invoke('api',{body:{project:PRJ,...body}});if(error){const m=(await error.context?.json?.().catch(()=>null))?.error||error.message;toast('Hata: '+m);throw error}return data}
 async function connect(a){const {url}=await api({action:a});window.open(url,'_blank')}
 
 /* ---------- TikTok paylaşım ayarları (TikTok Content Sharing Guidelines) ---------- */
@@ -341,7 +363,7 @@ async function uploadFiles(files){
   for(const f of files){
     if(f.size>50*1048576){toast(`${f.name}: 50 MB üstü — upload.mjs ile yükle`);continue}
     const sha=[...new Uint8Array(await crypto.subtle.digest('SHA-256',await f.arrayBuffer()))].map(b=>b.toString(16).padStart(2,'0')).join('');
-    const path=`${new Date().toISOString().slice(0,10)}/${sha.slice(0,12)}.mp4`;toast('Yükleniyor: '+f.name);
+    const path=`${PRJ==='saat101'?'':PRJ+'/'}${new Date().toISOString().slice(0,10)}/${sha.slice(0,12)}.mp4`;toast('Yükleniyor: '+f.name);
     const up=await sb.storage.from('videos').upload(path,f,{contentType:'video/mp4'});if(up.error){toast(up.error.message);continue}
     const dur=await new Promise(r=>{const v=document.createElement('video');v.preload='metadata';v.onloadedmetadata=()=>r(v.duration);v.src=URL.createObjectURL(f)});
     const {data:v,error}=await sb.from('videos').insert({title:f.name.replace(/\.mp4$/i,''),storage_path:path,sha256:sha,duration_s:dur,size_bytes:f.size}).select().single();
@@ -464,7 +486,7 @@ async function stSend(t){
 }
 async function stPost(id){if(!posts.find(x=>x.id===id))await load();openD(id)}
 document.addEventListener('keydown',e=>{if(e.target.id==='stm'&&e.key==='Enter'&&!e.shiftKey&&matchMedia('(pointer:fine)').matches){e.preventDefault();stSend()}});
-async function start(){$('#login').hidden=true;$('#app').hidden=false;await load();loadTT().then(()=>{});setInterval(()=>{if(!$('#drawer').classList.contains('open'))load()},60000)}
+async function start(){$('#login').hidden=true;$('#app').hidden=false;await loadPrj();await load();loadTT().then(()=>{});setInterval(()=>{if(!$('#drawer').classList.contains('open'))load()},60000)}
 sb.auth.getSession().then(({data})=>data.session?start():$('#login').hidden=false);
 </script>
 </body>
