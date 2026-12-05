@@ -114,7 +114,40 @@ th{font-weight:600;background:var(--soft);font-size:13px;cursor:default}th[data-
   #side.open{transform:none}#sshade.open{display:block;position:fixed;inset:0;background:rgba(20,35,74,.3);z-index:11}
   #burger{display:inline-block}#topbar{padding:10px 12px}
 }
+/* Genel Bakış — kart dili */
+:root{--blue:#1d6ff2;--bluebg:#eaf1fe;--card-sh:0 1px 2px rgba(16,24,40,.04),0 4px 14px rgba(16,24,40,.04)}
+body{background:#f4f5f8}#topbar{background:#f4f5f8}
+.card{background:#fff;border:1px solid #eceef3;border-radius:16px;box-shadow:var(--card-sh);padding:18px}
+#side nav button.on,#prjs button.on{background:var(--bluebg)!important;color:var(--blue)!important;box-shadow:none!important;font-weight:600}
+#prjs button.on{box-shadow:inset 3px 0 0 var(--acc)!important}
+.ov-top{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;margin:0 0 16px}.ov-top h2{margin:0;font-size:20px}.ov-top p{margin:2px 0 0;color:var(--mut);font-size:13px}
+.dd{appearance:none;border:1px solid #e4e7ee;border-radius:10px;padding:8px 32px 8px 12px;font:inherit;font-size:13px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%236b7591' fill='none' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 12px center;cursor:pointer}
+.kc{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;margin-bottom:16px}
+.k{background:#fff;border:1px solid #eceef3;border-radius:16px;box-shadow:var(--card-sh);overflow:hidden}
+.k .in{background:#fff;padding:14px 16px 12px;border-bottom:1px solid #f0f1f5}
+.k .hd{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut)}.k .hd .ic{margin-left:auto;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;color:#fff;font-weight:700;font-size:13px}
+.k .big{display:flex;align-items:center;gap:8px;margin-top:4px}.k .big b{font-size:27px;letter-spacing:-.5px}
+.pill{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:600;padding:2px 7px;border-radius:99px;white-space:nowrap}.pill.up{background:#e7f7ee;color:#18884d}.pill.down{background:#fdecec;color:#d03a3a}.pill.nil{background:#f1f2f6;color:var(--mut)}
+.k .mini{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.k .mini>div>span:first-child{display:block;font-size:11px;color:var(--mut)}.k .mini b{font-size:15px}
+.k .ft{display:flex;align-items:center;gap:8px;padding:10px 16px;font-size:12.5px;color:var(--mut);background:#fbfbfd}.k .ft b{color:var(--navy)}.k .ft .cd{margin-left:auto;font-variant-numeric:tabular-nums;font-weight:700;color:var(--blue);font-size:14px}
+.g2{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(0,1fr);gap:16px;margin-bottom:16px}@media(max-width:1000px){.g2{grid-template-columns:1fr}}
+.ch-h{display:flex;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:10px}.ch-h .l span{font-size:13px;color:var(--mut)}.ch-h .l div{display:flex;align-items:center;gap:8px;margin-top:2px}.ch-h .l b{font-size:24px}
+.tabs{display:inline-flex;gap:6px}.tabs button{border:0;background:#f3f4f7;color:#4a5268;border-radius:9px;padding:7px 12px;font:inherit;font-size:13px;cursor:pointer}.tabs button.on{background:var(--bluebg);color:var(--blue);font-weight:600}
+.fbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}.fbar .chip{border-radius:9px;padding:6px 11px}
+.loc{margin:12px 0}.loc .r{display:flex;justify-content:space-between;font-size:13px;font-weight:600;margin-bottom:5px}.loc .r span{font-weight:500;color:var(--mut)}.loc .tr{height:7px;border-radius:9px;background:#f0f2f6;overflow:hidden}.loc .tr i{display:block;height:100%;border-radius:9px}
+.lg{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;margin-top:4px;color:var(--mut)}.lg span:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c);margin-right:6px}
+.wk{display:flex;align-items:center;gap:8px;margin:6px 0 14px}.wk .d{flex:1;text-align:center;border:1px solid #eceef3;border-radius:12px;padding:6px 0;font-size:12px;color:var(--mut);cursor:pointer;background:#fff}.wk .d b{display:block;font-size:17px;color:var(--navy)}.wk .d.on{background:var(--bluebg);border-color:var(--bluebg);color:var(--blue)}.wk .d.on b{color:var(--blue)}.wk .d.has:after{content:"";display:block;width:5px;height:5px;border-radius:50%;background:var(--blue);margin:2px auto 0}
+.rnd{width:30px;height:30px;border-radius:50%;border:1px solid #dfe3ec;background:#fff;color:var(--blue);cursor:pointer;flex:none}
+.slot{font-size:12px;color:var(--mut);display:flex;align-items:center;gap:10px;margin:10px 0 8px}.slot:after{content:"";flex:1;height:1px;background:#eceef3}
+.pcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+.pcd{border:1px solid #eceef3;border-radius:14px;padding:12px;font-size:13px;background:#fff}.pcd.now{background:#f3f7ff;border-color:#dbe7fd}.pcd .h{display:flex;align-items:center;gap:7px;font-weight:600;margin-bottom:6px}.pcd .h i{width:9px;height:9px;border-radius:50%}.pcd .h .sp{flex:1}.pcd p{margin:0 0 8px;color:#4a5268;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.st{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;border:1px solid #eceef3;border-radius:8px;padding:2px 8px}.st:before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}.st.p{color:#18884d}.st.s{color:var(--blue)}
+.ins .row2{display:grid;grid-template-columns:1fr auto auto;gap:14px;align-items:end;padding:12px 0;border-bottom:1px solid #f0f1f5}.ins .row2 span{display:block;font-size:12px;color:var(--mut)}.ins .row2 b{font-size:22px}.ins .row2 .c{text-align:right;font-size:12px;font-weight:600}
+.ins .hd{display:flex;gap:12px;align-items:flex-start}.ins .hd h3{margin:0}.ins .hd .muted{display:block}
+.grade{display:inline-block;padding:3px 9px;border-radius:99px;font-size:11px;font-weight:700}.g-ok{background:#e7f7ee;color:#18884d}.g-mid{background:#fff4d6;color:#9a6700}.g-bad{background:#fdecec;color:#d03a3a}
+.split{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}.split div{font-size:12px;color:var(--mut)}.split b{display:block;font-size:20px;color:var(--navy);margin:2px 0 8px}.split i{display:block;height:5px;border-radius:5px}
 </style>
+
 </head>
 <body>
 <div id="login" hidden>
@@ -125,6 +158,7 @@ th{font-weight:600;background:var(--soft);font-size:13px;cursor:default}th[data-
 <div id="app" hidden>
 <aside id="side">
   <div class="brand">Stüdyo <span>Panel</span></div>
+  <nav><button data-t="home"><i>🏠</i>Genel Bakış</button></nav>
   <label class="slbl">Proje</label>
   <div id="prjs"></div><button class="btn sm" onclick="newPrj()" title="Yeni proje" style="text-align:left">＋ Yeni proje</button>
   <label class="slbl">Menü</label>
@@ -138,6 +172,34 @@ th{font-weight:600;background:var(--soft);font-size:13px;cursor:default}th[data-
 <div id="body">
 <div id="topbar"><button class="btn sm" id="burger" onclick="sideToggle()" aria-label="Menü">☰</button><b id="ttl">Gönderiler</b><span class="sp"></span><span id="prjname" class="muted"></span></div>
 <main>
+  <!-- GENEL BAKIŞ (projelerden bağımsız) -->
+  <section id="t-home" hidden>
+    <div class="ov-top"><div><h2>Genel Bakış</h2><p>Tüm projelerin özeti</p></div><span class="sp"></span>
+      <select class="dd" id="ovPer" onchange="ovPer=+this.value;ovCards()"><option value="1">Son 24 saat</option><option value="7" selected>Son 7 gün</option><option value="30">Son 30 gün</option><option value="91">Son çeyrek</option><option value="365">Son 1 yıl</option></select></div>
+    <div class="kc" id="ovCards"></div>
+
+    <div class="fbar">
+      <span id="ovPrj" class="row"></span><span class="sp"></span>
+      <select class="dd" id="ovPl" onchange="ovRender()"><option value="">Tüm platformlar</option><option value="instagram">Instagram</option><option value="tiktok">TikTok</option></select>
+      <select class="dd" id="ovRng" onchange="$('#ovCust').hidden=this.value!=='c';ovRender()"><option value="7">Son 7 gün</option><option value="30" selected>Son 30 gün</option><option value="90">Son 90 gün</option><option value="365">Son 1 yıl</option><option value="c">Özel aralık…</option></select>
+      <span id="ovCust" class="row" hidden><input type="date" id="ovFrom" onchange="ovRender()"><span class="muted">–</span><input type="date" id="ovTo" onchange="ovRender()"></span>
+      <select class="dd" id="ovGrp" onchange="ovRender()"><option value="d">Günlük</option><option value="w">Haftalık</option><option value="m">Aylık</option></select>
+    </div>
+    <div class="g2">
+      <div class="card"><div class="ch-h"><div class="l"><span>Takipçi trendi</span><div><b id="ovFt">—</b><span id="ovFp"></span></div></div></div><div id="ovF"></div></div>
+      <div class="card"><div class="ch-h"><div class="l"><span>Takipçi kitlesi</span><div><b id="ovDt">—</b></div></div><span class="sp"></span><select class="dd" id="ovDp" onchange="ovDemo()"></select></div>
+        <div class="tabs" id="ovDtab"><button data-k="loc" class="on">Konum</button><button data-k="age">Yaş</button><button data-k="gen">Cinsiyet</button></div><div id="ovDemo"></div></div>
+    </div>
+    <div class="card" style="margin-bottom:16px"><div class="ch-h"><div class="l"><span id="ovEt">Etkileşim trendi</span><div><b id="ovEtot">—</b><span id="ovEp"></span></div></div><span class="sp"></span>
+      <select class="dd" id="ovEm" onchange="ovRender()"><option value="eng">Toplam etkileşim</option><option value="views">İzlenme</option><option value="likes">Beğeni</option><option value="comments">Yorum</option><option value="shares">Paylaşım</option><option value="saves">Kaydetme</option></select></div><div id="ovE"></div></div>
+    <div class="g2">
+      <div class="card"><div class="ch-h"><h3 style="margin:0;font-size:17px">Yayın akışı</h3><span class="sp"></span><span class="muted" id="ovWl"></span></div>
+        <div class="wk"><button class="rnd" onclick="ovWk-=7;ovSched()">‹</button><div id="ovWd" style="display:flex;gap:8px;flex:1"></div><button class="rnd" onclick="ovWk+=7;ovSched()">›</button></div>
+        <div id="ovSc"></div></div>
+      <div class="card ins" id="ovIns"></div>
+    </div>
+  </section>
+
   <!-- GÖNDERİLER -->
   <section id="t-posts">
     <div class="bar" id="chips"></div>
@@ -489,7 +551,7 @@ async function loadLogs(){const {data}=await sb.from('logs').select('*').order('
   $('#logs').innerHTML='<tr><th>Zaman</th><th>Seviye</th><th>Kaynak</th><th>Mesaj</th></tr>'+(data||[]).map(l=>`<tr><td>${fmt(l.at)}</td><td class="${l.level==='error'?'err':''}">${l.level}</td><td>${esc(l.source)}</td><td>${esc(l.message)}</td></tr>`).join('')}
 function sideToggle(o){const s=$('#side'),v=o??!s.classList.contains('open');s.classList.toggle('open',v);$('#sshade').classList.toggle('open',v)}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{$('#ttl').textContent=b.lastChild.textContent;try{localStorage.setItem('tab',b.dataset.t)}catch(e){};sideToggle(false);document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('main section').forEach(s=>s.hidden=s.id!=='t-'+b.dataset.t);
-  ({logs:loadLogs,stats:renderStats,plan:renderPlan,growth:renderGrowth,cal:renderCal,studio:stLoad})[b.dataset.t]?.()});
+  ({logs:loadLogs,stats:renderStats,plan:renderPlan,growth:renderGrowth,home:ovLoad,cal:renderCal,studio:stLoad})[b.dataset.t]?.()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeD()});
 // ---- STÜDYO ----
 let stLast=0, stTimer=null; const stUrls={};
@@ -517,7 +579,133 @@ async function stSend(t){
 }
 async function stPost(id){if(!posts.find(x=>x.id===id))await load();openD(id)}
 document.addEventListener('keydown',e=>{if(e.target.id==='stm'&&e.key==='Enter'&&!e.shiftKey&&matchMedia('(pointer:fine)').matches){e.preventDefault();stSend()}});
-async function start(){$('#login').remove();$('#app').hidden=false;await loadPrj();$('#prjname').textContent=window.PRJNAME||'';await load();try{const t=localStorage.getItem('tab');t&&t!=='posts'&&document.querySelector(`nav button[data-t=${t}]`)?.click()}catch(e){};loadTT().then(()=>{});setInterval(()=>{if(!$('#drawer').classList.contains('open'))load()},60000)}
+// ===== GENEL BAKIŞ: tüm projeler (proje süzgecinden bağımsız, _from ile) =====
+let OV=null, ovPer=7, ovSel=null, ovTimer=null, ovWk=0, ovDay=null, ovDk='loc', ovIp=null;
+const DAY=864e5, eng=m=>m?(m.total_interactions??((m.likes||0)+(m.comments||0)+(m.shares||0)+(m.saves||0))):0;
+const pctOf=(a,b)=>b?((a-b)/b*100):null, pcol=p=>p?.color||'#294453', pname=id=>OV.prj.find(p=>p.id===id);
+const pill=(x,suf='%')=>x==null||!isFinite(x)?'<span class="pill nil">—</span>':`<span class="pill ${x>=0?'up':'down'}">${x>=0?'↗ +':'↘ '}${suf==='%'?Math.abs(x)<10?x.toFixed(1):x.toFixed(0):nf(x)}${suf}</span>`;
+const sgnN=x=>x==null?'—':(x>=0?'+':'')+nf(x);
+const kfmt=n=>n==null?'—':n>=1e6?(n/1e6).toFixed(1).replace('.',',')+'M':n>=1e4?(n/1e3).toFixed(1).replace('.',',')+'K':nf(n);
+const plName=x=>x==='tiktok'?'TikTok':x==='youtube'?'YouTube':'Instagram';
+async function ovLoad(){
+  const since=new Date(Date.now()-400*DAY).toISOString();
+  const [pr,as,ps]=await Promise.all([
+    _from('projects').select('*').order('created_at'),
+    _from('account_stats').select('project,platform,fetched_at,followers,reach,views,profile_views,likes,comments,shares,saves,raw').gte('fetched_at',since).order('fetched_at'),
+    _from('posts').select('id,project,platform,status,caption,scheduled_at,published_at,permalink,videos(title)').in('status',['approved','publishing','published']).order('scheduled_at')]);
+  const ids=(ps.data||[]).filter(p=>p.status==='published').map(p=>p.id),mt={};
+  for(let i=0;i<ids.length;i+=150){const {data}=await _from('latest_metrics').select('*').in('post_id',ids.slice(i,i+150));(data||[]).forEach(m=>mt[m.post_id]=m)}
+  ovInit({prj:(pr.data||[]).filter(p=>p.active!==false),as:as.data||[],posts:ps.data||[],mt});
+}
+function ovInit(d){
+  OV=d;if(!ovSel)ovSel=new Set(OV.prj.map(p=>p.id));if(!ovIp)ovIp=OV.prj[0]?.id;
+  $('#ovDp').innerHTML=OV.prj.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('');
+  ovChips();ovCards();ovRender();ovSched();ovInsights();
+  clearInterval(ovTimer);ovTimer=setInterval(()=>{if($('#t-home').hidden)return;document.querySelectorAll('[data-cd]').forEach(e=>e.textContent=cdown(+e.dataset.cd))},1000);
+}
+function ovChips(){$('#ovPrj').innerHTML=OV.prj.map(p=>{const on=ovSel.has(p.id);return `<button class="chip ${on?'on':''}" style="${on?`background:${esc(pcol(p))};border-color:${esc(pcol(p))}`:''}" onclick="ovTog('${p.id}')">${esc(p.name)}</button>`}).join('')}
+function ovTog(id){ovSel.has(id)?ovSel.delete(id):ovSel.add(id);if(!ovSel.size)ovSel.add(id);ovChips();ovRender()}
+document.addEventListener('click',e=>{const t=e.target.closest('#ovDtab button');if(t){ovDk=t.dataset.k;document.querySelectorAll('#ovDtab button').forEach(x=>x.classList.toggle('on',x===t));ovDemo()}});
+function cdown(t){let s=Math.max(0,Math.round((t-Date.now())/1000));const d=Math.floor(s/86400);s%=86400;const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (d?d+'g ':'')+String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(x).padStart(2,'0')}
+function folAt(prj,t,pl){const by={};for(const a of OV.as){if(a.project!==prj||a.followers==null||(pl&&a.platform!==pl))continue;if(+new Date(a.fetched_at)<=t)by[a.platform]=a.followers}const v=Object.values(by);return v.length?v.reduce((x,y)=>x+y,0):null}
+const pubOf=id=>OV.posts.filter(x=>x.project===id&&x.status==='published'&&x.published_at).sort((a,b)=>new Date(a.published_at)-new Date(b.published_at));
+// Üst kartlar: alttaki filtrelerden bağımsız, yalnız dönem seçicisine bağlı
+function ovCards(){
+  const now=Date.now(),P=ovPer*DAY,lbl={1:'son 24 saat',7:'son 7 gün',30:'son 30 gün',91:'son çeyrek',365:'son 1 yıl'}[ovPer];
+  $('#ovCards').innerHTML=OV.prj.map(p=>{
+    const pub=pubOf(p.id),inR=(a,b)=>pub.filter(x=>{const t=+new Date(x.published_at);return t>a&&t<=b});
+    const cur=inR(now-P,now),prv=inR(now-2*P,now-P),se=a=>a.reduce((s,x)=>s+eng(OV.mt[x.id]),0);
+    const f=folAt(p.id,now),f0=folAt(p.id,now-P),df=f!=null&&f0!=null?f-f0:null;
+    const next=OV.posts.filter(x=>x.project===p.id&&['approved','publishing'].includes(x.status)&&x.scheduled_at&&+new Date(x.scheduled_at)>now-6e4)[0];
+    return `<div class="k"><div class="in"><div class="hd">${esc(p.name)} · Takipçi<span class="ic" style="background:${esc(pcol(p))}">${esc((p.name||'?')[0])}</span></div>
+      <div class="big"><b>${kfmt(f)}</b>${pill(df!=null&&f0?df/f0*100:null)}</div>
+      <div class="mini"><div><span>Gönderi</span><b>${nf(cur.length)}</b> ${pill(cur.length-prv.length,'')}</div><div><span>Etkileşim</span><b>${kfmt(se(cur))}</b> ${prv.length?pill(pctOf(se(cur),se(prv))):''}</div></div>
+      <div class="muted" style="margin-top:8px"><b style="color:var(--navy)">${sgnN(df)}</b> takipçi · ${lbl}</div></div>
+      <div class="ft">${next?`Sıradaki post <b>${fmt(next.scheduled_at)}</b><span class="cd" data-cd="${+new Date(next.scheduled_at)}">${cdown(+new Date(next.scheduled_at))}</span>`:'Sırada onaylı post yok'}</div></div>`}).join('')||'<div class="muted">Aktif proje yok.</div>';
+}
+function ovRange(){const v=$('#ovRng').value;if(v==='c'){const a=$('#ovFrom').value,b=$('#ovTo').value;return[a?+new Date(a):Date.now()-30*DAY,b?+new Date(b)+DAY-1:Date.now()]}return[Date.now()-v*DAY,Date.now()]}
+const bucket=(t,g)=>{const d=new Date(new Date(t).toLocaleString('en-US',{timeZone:TZ}));d.setHours(0,0,0,0);if(g==='w')d.setDate(d.getDate()-((d.getDay()+6)%7));if(g==='m')d.setDate(1);return +d};
+// Yumuşak eğri (Catmull-Rom → Bezier)
+const smooth=pts=>pts.length<2?'':pts.reduce((s,p,i)=>{if(!i)return `M${p[0]},${p[1]}`;const p0=pts[i-2]||pts[i-1],p1=pts[i-1],p3=pts[i+1]||p;
+  return s+` C${p1[0]+(p[0]-p0[0])/6},${p1[1]+(p[1]-p0[1])/6} ${p[0]-(p3[0]-p1[0])/6},${p[1]-(p3[1]-p1[1])/6} ${p[0]},${p[1]}`},'');
+let gid=0;
+function lineChart(series,keys,fmtX,H=240){
+  const W=720,L=52,R=12,T=14,B=28,all=series.flatMap(s=>keys.map(k=>s.v[k]).filter(v=>v!=null));
+  if(!all.length)return '<div class="muted" style="padding:30px 0;text-align:center">Bu filtrelerde veri yok.</div>';
+  let mn=Math.min(...all),mx=Math.max(...all);if(mn===mx){mn-=1;mx+=1}const pad=(mx-mn)*.12;mn=Math.max(0,mn-pad);mx+=pad;
+  const x=i=>L+(keys.length<2?(W-L-R)/2:i/(keys.length-1)*(W-L-R)),y=v=>T+(1-(v-mn)/(mx-mn))*(H-T-B);
+  const grid=[0,.25,.5,.75,1].map(f=>{const v=mn+f*(mx-mn);return `<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="#eef0f4" stroke-dasharray="3 4"/><text x="${L-10}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="#8a91a5">${kfmt(Math.round(v))}</text>`}).join('');
+  const step=Math.max(1,Math.ceil(keys.length/8)),xl=keys.map((k,i)=>i%step?'':`<text x="${x(i)}" y="${H-6}" text-anchor="middle" font-size="11" fill="#8a91a5">${fmtX(k)}</text>`).join('');
+  const one=series.length===1;
+  const body=series.map(s=>{const id='g'+(++gid),pts=keys.map((k,i)=>s.v[k]==null?null:[+x(i).toFixed(1),+y(s.v[k]).toFixed(1),k]).filter(Boolean);if(!pts.length)return '';
+    const d=smooth(pts),area=`${d} L${pts[pts.length-1][0]},${H-B} L${pts[0][0]},${H-B} Z`,lp=pts[pts.length-1];
+    return `<defs><linearGradient id="${id}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${s.c}" stop-opacity="${one?.28:.12}"/><stop offset="1" stop-color="${s.c}" stop-opacity="0"/></linearGradient></defs>
+      <path d="${area}" fill="url(#${id})"/><path d="${d}" fill="none" stroke="${s.c}" stroke-width="2.4" stroke-linecap="round"/>
+      <circle cx="${lp[0]}" cy="${lp[1]}" r="5" fill="#fff" stroke="${s.c}" stroke-width="2.4"/>`+
+      pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="9" fill="transparent"><title>${esc(s.n)} · ${fmtX(p[2])}: ${nf(s.v[p[2]])}</title></circle>`).join('')}).join('');
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block">${grid}${xl}${body}</svg><div class="lg">${series.map(s=>`<span style="--c:${s.c}">${esc(s.n)}</span>`).join('')}</div>`;
+}
+function ovRender(){
+  if(!OV)return;const [a,b]=ovRange(),g=$('#ovGrp').value,pl=$('#ovPl').value,em=$('#ovEm').value,prj=OV.prj.filter(p=>ovSel.has(p.id));
+  const keys=[];for(let t=bucket(a,g);t<=b;){keys.push(t);const d=new Date(t);g==='m'?d.setMonth(d.getMonth()+1):d.setDate(d.getDate()+(g==='w'?7:1));t=+d}
+  const fx=k=>new Date(k).toLocaleDateString('tr-TR',g==='m'?{month:'short',year:'2-digit'}:{day:'numeric',month:'short'});
+  const fs=prj.map(p=>{const v={};keys.forEach((k,i)=>{const end=Math.min(b,(keys[i+1]??b+1)-1);const has=OV.as.some(x=>x.project===p.id&&x.followers!=null&&(!pl||x.platform===pl)&&+new Date(x.fetched_at)<=end);if(has&&end>=a)v[k]=folAt(p.id,end,pl)});return{n:p.name,c:pcol(p),v}});
+  const fNow=prj.reduce((s,p)=>s+(folAt(p.id,b,pl)||0),0),fThen=prj.reduce((s,p)=>s+(folAt(p.id,a,pl)||0),0);
+  $('#ovFt').textContent=kfmt(fNow);$('#ovFp').innerHTML=pill(pctOf(fNow,fThen))+` <span class="muted">${sgnN(fNow-fThen)} bu aralıkta</span>`;
+  $('#ovF').innerHTML=lineChart(fs,keys,fx);
+  const tot=x=>{let s=0;OV.posts.forEach(q=>{if(!ovSel.has(q.project)||q.status!=='published'||!q.published_at||(pl&&q.platform!==pl))return;const t=+new Date(q.published_at);if(t>=x[0]&&t<=x[1]){const m=OV.mt[q.id];s+=em==='eng'?eng(m):(m?.[em]||0)}});return s};
+  const es=prj.map(p=>{const v={};keys.forEach(k=>v[k]=0);OV.posts.forEach(x=>{if(x.project!==p.id||x.status!=='published'||!x.published_at||(pl&&x.platform!==pl))return;const t=+new Date(x.published_at);if(t<a||t>b)return;const k=bucket(t,g);if(k in v){const m=OV.mt[x.id];v[k]+=em==='eng'?eng(m):(m?.[em]||0)}});return{n:p.name,c:pcol(p),v}});
+  const cur=tot([a,b]),prv=tot([a-(b-a),a]);
+  $('#ovEt').textContent=$('#ovEm').selectedOptions[0].text+' trendi';$('#ovEtot').textContent=kfmt(cur);$('#ovEp').innerHTML=pill(pctOf(cur,prv))+' <span class="muted">önceki eş döneme göre</span>';
+  $('#ovE').innerHTML=lineChart(es,keys,fx,220);
+  ovDemo();
+}
+// Demografi: account_stats.raw içindeki kitle kırılımları (alan adları sağlayıcıya göre değişebilir)
+function ovDemo(){
+  if(!OV)return;const id=$('#ovDp').value||OV.prj[0]?.id,p=pname(id),pl=$('#ovPl').value;
+  $('#ovDt').textContent=kfmt(folAt(id,Date.now(),pl));
+  const last=[...OV.as].reverse().find(x=>x.project===id&&(!pl||x.platform===pl)&&x.raw),r=last?.raw;
+  const pick=names=>{for(const n of names){const v=r?.[n]??r?.audience?.[n]??r?.demographics?.[n];if(v)return v}return null};
+  const norm=v=>{if(!v)return null;if(Array.isArray(v))return v.map(x=>[x.name??x.key??x.label??x.dimension_values?.join(' ')??'',+(x.value??x.count??x.percentage??0)]);if(typeof v==='object')return Object.entries(v).map(([k,x])=>[k,+(typeof x==='object'?(x.value??x.count??0):x)]);return null};
+  const N={loc:['audience_city','cities','city','follower_city','top_cities','audience_country','countries','country','top_countries'],age:['audience_age','age','ages','age_range','follower_age','audience_gender_age'],gen:['audience_gender','gender','genders','follower_gender']}[ovDk];
+  let rows=(norm(pick(N))||[]).filter(x=>x[0]).sort((a,b)=>b[1]-a[1]).slice(0,6);
+  const C=['#1d6ff2','#38bdf8','#7c5cf0','#f97316','#22c55e','#eab308'],tot=rows.reduce((s,x)=>s+x[1],0)||1;
+  const gl={K:'Kadın',F:'Kadın',female:'Kadın',E:'Erkek',M:'Erkek',male:'Erkek',U:'Belirsiz'};
+  $('#ovDemo').innerHTML=rows.length?rows.map((x,i)=>`<div class="loc"><div class="r">${esc(gl[x[0]]||x[0])}<span>${x[1]<=100&&tot<=101?'%'+x[1]:nf(x[1])+' · %'+(x[1]/tot*100).toFixed(0)}</span></div><div class="tr"><i style="width:${(x[1]/rows[0][1]*100).toFixed(0)}%;background:${C[i]}"></i></div></div>`).join('')
+    :`<div class="muted" style="padding:24px 0">${esc(p?.name||'')} için bu kırılım henüz gelmedi. Sağlayıcı demografi verisi döndürünce burada görünür.</div>`;
+}
+// Yayın akışı: haftalık şerit, seçili günün postları (tüm projeler)
+function ovSched(){
+  const t0=bucket(Date.now(),'w')+ovWk*DAY,days=[...Array(7)].map((_,i)=>t0+i*DAY),dk=t=>bucket(t,'d');
+  const when=x=>x.status==='published'?x.published_at:x.scheduled_at;
+  const all=OV.posts.filter(x=>when(x)),hasD=d=>all.some(x=>dk(when(x))===d);
+  if(ovDay==null||ovDay<t0||ovDay>=t0+7*DAY){const td=dk(Date.now());ovDay=(hasD(td)?td:days.find(d=>d>=td&&hasD(d))??days.find(hasD))??t0}
+  $('#ovWl').textContent=new Date(t0).toLocaleDateString('tr-TR',{month:'long',year:'numeric'});
+  $('#ovWd').innerHTML=days.map(d=>`<div class="d ${d===ovDay?'on':''} ${all.some(x=>dk(when(x))===d)?'has':''}" onclick="ovDay=${d};ovSched()">${new Date(d).toLocaleDateString('tr-TR',{weekday:'short'})}<b>${new Date(d).getDate()}</b></div>`).join('');
+  const list=all.filter(x=>dk(when(x))===ovDay).sort((a,b)=>new Date(when(a))-new Date(when(b))),by={};
+  list.forEach(x=>{const h=new Date(when(x)).toLocaleTimeString('tr-TR',{timeZone:TZ,hour:'2-digit',minute:'2-digit'});(by[h]=by[h]||[]).push(x)});
+  $('#ovSc').innerHTML=Object.keys(by).length?Object.entries(by).map(([h,xs])=>`<div class="slot">${h}</div><div class="pcs">${xs.map(x=>{const p=pname(x.project),pub=x.status==='published',m=OV.mt[x.id];
+    return `<div class="pcd ${!pub&&+new Date(x.scheduled_at)-Date.now()<864e5?'now':''}"><div class="h"><i style="background:${esc(pcol(p))}"></i>${esc(p?.name||x.project)}<span class="sp"></span><span class="muted">${plName(x.platform)}</span></div>
+      <p>${esc(x.videos?.title||x.caption||'')}</p><div class="row" style="justify-content:space-between">${pub?'<span class="st p">Yayında</span>':'<span class="st s">Zamanlandı</span>'}<span class="muted">${pub&&m?'👁 '+kfmt(m.views)+' · ♥ '+kfmt(eng(m)):''}</span></div></div>`}).join('')}</div>`).join('')
+    :'<div class="muted" style="padding:28px 0;text-align:center">Bu gün için post yok.</div>';
+}
+// Son post değerlendirmesi
+function ovInsights(){
+  const id=ovIp,p=pname(id),pub=pubOf(id),last=pub[pub.length-1],sel=`<select class="dd" onchange="ovIp=this.value;ovInsights()">${OV.prj.map(q=>`<option value="${q.id}" ${q.id===id?'selected':''}>${esc(q.name)}</option>`).join('')}</select>`;
+  if(!last){$('#ovIns').innerHTML=`<div class="hd"><div><h3>Son post</h3></div><span class="sp" style="flex:1"></span>${sel}</div><div class="muted" style="padding:24px 0">Henüz paylaşım yok.</div>`;return}
+  const m=OV.mt[last.id]||{},prev=pub.slice(-11,-1).map(x=>OV.mt[x.id]).filter(Boolean),av=f=>prev.length?prev.reduce((s,x)=>s+f(x),0)/prev.length:null;
+  const rows=[['İzlenme',x=>x.views||0],['Erişim',x=>x.reach||0],['Etkileşim',eng],['Kaydetme + paylaşım',x=>(x.saves||0)+(x.shares||0)]].map(([l,f])=>{const a=av(f),v=f(m);return{l,v,a,d:pctOf(v,a)}});
+  const sc=rows.filter(r=>r.d!=null).reduce((s,r,_,A)=>s+r.d/A.length,0),has=rows.some(r=>r.d!=null),age=(Date.now()-new Date(last.published_at))/36e5;
+  const g=!has?'<span class="grade g-mid">Kıyas yok</span>':sc>=20?'<span class="grade g-ok">Ortalamanın üstünde</span>':sc>=-20?'<span class="grade g-mid">Ortalama</span>':'<span class="grade g-bad">Ortalamanın altında</span>';
+  const er=m.reach?eng(m)/m.reach*100:null,sv=eng(m)?((m.saves||0)+(m.shares||0))/eng(m)*100:null,lr=eng(m)?(m.likes||0)/eng(m)*100:null;
+  $('#ovIns').innerHTML=`<div class="hd"><div><h3 style="font-size:17px">Son post</h3><span class="muted">${esc(p?.name)} · ${plName(last.platform)} · ${fmt(last.published_at)}</span></div><span style="flex:1"></span>${sel}</div>
+    <div style="margin:10px 0 4px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">${g}<span style="font-weight:600">${last.permalink?`<a href="${esc(last.permalink)}" target=_blank style="color:var(--navy)">${esc(last.videos?.title||'—')}</a>`:esc(last.videos?.title||'—')}</span></div>
+    ${rows.map(r=>`<div class="row2"><div><span>${r.l}</span><b>${nf(r.v)}</b></div><div class="c"><span>Ortalama</span>${r.a==null?'—':kfmt(Math.round(r.a))}</div><div class="c"><span>Fark</span>${pill(r.d)}</div></div>`).join('')}
+    <div class="split">${[['Etkileşim oranı',er,'#eab308'],['Kayıt+paylaşım payı',sv,'#38bdf8'],['Beğeni payı',lr,'#7c5cf0']].map(([l,v,c])=>`<div>${l}<b>${v==null?'—':'%'+v.toFixed(1)}</b><i style="background:${c};width:${Math.min(100,v||0)}%"></i></div>`).join('')}</div>
+    <div class="muted" style="margin-top:10px">${prev.length?`Son ${prev.length} postun ortalamasına göre.`:''}${age<24?' İlk 24 saat; değerler artmaya devam eder.':''}</div>`;
+}
+
+async function start(){$('#login').remove();$('#app').hidden=false;await loadPrj();$('#prjname').textContent=window.PRJNAME||'';await load();try{const t=localStorage.getItem('tab')||'home';t!=='posts'&&document.querySelector(`nav button[data-t=${t}]`)?.click()}catch(e){};loadTT().then(()=>{});setInterval(()=>{if(!$('#drawer').classList.contains('open'))load()},60000)}
 sb.auth.getSession().then(({data})=>data.session?start():$('#login').hidden=false);
 </script>
 </body>
