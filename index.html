@@ -63,9 +63,6 @@ th{font-weight:600;background:var(--soft);font-size:13px;cursor:default}th[data-
 @media(max-width:640px){
 #chat{height:calc(100dvh - 230px)}.msg{max-width:92%}
   body{font-size:15px}
-  header{padding:10px 12px;gap:8px}header b{font-size:15px}#acct{display:none}
-  nav{order:3;width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:2px}nav::-webkit-scrollbar{display:none}
-  nav button{padding:8px 12px;flex:0 0 auto}
   main{padding:12px}
   .bar{gap:6px}.bar .sp{display:none}
   #fq{width:100%!important;flex:1 1 100%}#fpl{flex:1 1 100%}
@@ -94,6 +91,26 @@ th{font-weight:600;background:var(--soft);font-size:13px;cursor:default}th[data-
   #login{margin:8vh 16px}
   .card{padding:12px}
 }
+[hidden]{display:none!important}
+#app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
+#side{position:sticky;top:0;height:100vh;overflow:auto;background:var(--navy);color:#fff;padding:18px 14px;display:flex;flex-direction:column;gap:8px;z-index:12}
+#side .brand{font-size:18px;font-weight:800;letter-spacing:.3px;margin:2px 4px 10px}#side .brand span{opacity:.6;font-weight:600}
+#side .slbl{font-size:11px;letter-spacing:.8px;text-transform:uppercase;opacity:.55;margin:8px 4px 0}
+#side nav{display:flex;flex-direction:column;gap:2px}
+#side nav button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:transparent;border:0;color:#dfe5f5;padding:10px 12px;border-radius:9px;font-size:14.5px}
+#side nav button i{font-style:normal;width:20px;text-align:center}
+#side nav button:hover{background:rgba(255,255,255,.08)}#side nav button.on{background:#fff;color:var(--navy);font-weight:700}
+#side .btn{background:rgba(255,255,255,.08);color:#fff;border-color:rgba(255,255,255,.15);width:100%}
+#side select{background:#fff}#side .row .btn{width:auto;flex:none}#side #acct{color:#c9d1e6;font-size:12px;padding:0 4px}
+#topbar{display:flex;align-items:center;gap:12px;padding:14px 24px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#fff;z-index:5}
+#topbar b{font-size:18px}#burger{display:none}
+#sshade{display:none}
+@media(max-width:900px){
+  #app{grid-template-columns:1fr}
+  #side{position:fixed;left:0;top:0;width:260px;transform:translateX(-105%);transition:transform .2s;box-shadow:8px 0 30px rgba(0,0,0,.2)}
+  #side.open{transform:none}#sshade.open{display:block;position:fixed;inset:0;background:rgba(20,35,74,.3);z-index:11}
+  #burger{display:inline-block}#topbar{padding:10px 12px}
+}
 </style>
 </head>
 <body>
@@ -103,11 +120,20 @@ th{font-weight:600;background:var(--soft);font-size:13px;cursor:default}th[data-
   <button class="btn pri" onclick="login()">Giriş</button><div id="lerr" class="err"></div>
 </div>
 <div id="app" hidden>
-<header><select id="prj" title="Proje" onchange="setPrj(this.value)" style="font-weight:700;font-size:15px;border-width:2px"></select><button class="btn sm" onclick="newPrj()" title="Yeni proje">＋</button>
-  <nav><button data-t="studio">Stüdyo</button><button data-t="posts" class="on">Gönderiler</button><button data-t="cal">Takvim</button><button data-t="stats">Performans</button><button data-t="growth">Büyüme</button><button data-t="plan">Planlama</button><button data-t="logs">Loglar</button></nav>
-  <span class="sp"></span><span id="acct" class="muted"></span>
-  <button class="btn sm" onclick="connect('tt_auth_url')">TikTok bağla</button><button class="btn sm" onclick="sb.auth.signOut().then(()=>location.reload())">Çıkış</button>
-</header>
+<aside id="side">
+  <div class="brand">Stüdyo <span>Panel</span></div>
+  <label class="slbl">Proje</label>
+  <div class="row" style="flex-wrap:nowrap"><select id="prj" title="Proje" onchange="setPrj(this.value)" style="flex:1;font-weight:700"></select><button class="btn sm" onclick="newPrj()" title="Yeni proje">＋</button></div>
+  <label class="slbl">Menü</label>
+  <nav><button data-t="studio"><i>💬</i>Stüdyo</button><button data-t="posts" class="on"><i>🎬</i>Gönderiler</button><button data-t="cal"><i>📅</i>Takvim</button><button data-t="stats"><i>📊</i>Performans</button><button data-t="growth"><i>📈</i>Büyüme</button><button data-t="plan"><i>🗓️</i>Planlama</button><button data-t="logs"><i>🧾</i>Loglar</button></nav>
+  <span class="sp"></span>
+  <div id="acct" class="muted"></div>
+  <button class="btn sm" onclick="connect('tt_auth_url')">TikTok bağla</button>
+  <button class="btn sm" onclick="sb.auth.signOut().then(()=>location.reload())">Çıkış</button>
+</aside>
+<div id="sshade" onclick="sideToggle(false)"></div>
+<div id="body">
+<div id="topbar"><button class="btn sm" id="burger" onclick="sideToggle()" aria-label="Menü">☰</button><b id="ttl">Gönderiler</b><span class="sp"></span><span id="prjname" class="muted"></span></div>
 <main>
   <!-- GÖNDERİLER -->
   <section id="t-posts">
@@ -178,6 +204,7 @@ th{font-weight:600;background:var(--soft);font-size:13px;cursor:default}th[data-
     <form id="stf" onsubmit="event.preventDefault();stSend()"><textarea id="stm" rows="2" placeholder="Örn: sıradaki videoyu yap"></textarea><button class="btn pri">Gönder</button></form>
   </section>
 </main>
+</div>
 </div>
 <div id="shade" onclick="closeD()"></div>
 <aside id="drawer"></aside>
@@ -457,7 +484,8 @@ async function doReplan(dry){
 
 async function loadLogs(){const {data}=await sb.from('logs').select('*').order('at',{ascending:false}).limit(200);
   $('#logs').innerHTML='<tr><th>Zaman</th><th>Seviye</th><th>Kaynak</th><th>Mesaj</th></tr>'+(data||[]).map(l=>`<tr><td>${fmt(l.at)}</td><td class="${l.level==='error'?'err':''}">${l.level}</td><td>${esc(l.source)}</td><td>${esc(l.message)}</td></tr>`).join('')}
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('main section').forEach(s=>s.hidden=s.id!=='t-'+b.dataset.t);
+function sideToggle(o){const s=$('#side'),v=o??!s.classList.contains('open');s.classList.toggle('open',v);$('#sshade').classList.toggle('open',v)}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{$('#ttl').textContent=b.lastChild.textContent;try{localStorage.setItem('tab',b.dataset.t)}catch(e){};sideToggle(false);document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('main section').forEach(s=>s.hidden=s.id!=='t-'+b.dataset.t);
   ({logs:loadLogs,stats:renderStats,plan:renderPlan,growth:renderGrowth,cal:renderCal,studio:stLoad})[b.dataset.t]?.()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeD()});
 // ---- STÜDYO ----
@@ -486,7 +514,7 @@ async function stSend(t){
 }
 async function stPost(id){if(!posts.find(x=>x.id===id))await load();openD(id)}
 document.addEventListener('keydown',e=>{if(e.target.id==='stm'&&e.key==='Enter'&&!e.shiftKey&&matchMedia('(pointer:fine)').matches){e.preventDefault();stSend()}});
-async function start(){$('#login').hidden=true;$('#app').hidden=false;await loadPrj();await load();loadTT().then(()=>{});setInterval(()=>{if(!$('#drawer').classList.contains('open'))load()},60000)}
+async function start(){$('#login').remove();$('#app').hidden=false;await loadPrj();const sel=$('#prj');$('#prjname').textContent=sel.options[sel.selectedIndex]?.text||'';await load();try{const t=localStorage.getItem('tab');t&&t!=='posts'&&document.querySelector(`nav button[data-t=${t}]`)?.click()}catch(e){};loadTT().then(()=>{});setInterval(()=>{if(!$('#drawer').classList.contains('open'))load()},60000)}
 sb.auth.getSession().then(({data})=>data.session?start():$('#login').hidden=false);
 </script>
 </body>
