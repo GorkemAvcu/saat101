@@ -4,10 +4,12 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Stüdyo · Yönetim Paneli</title>
 <script src="config.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--navy:#14234a;--navy2:#2b3f73;--line:#e3e7ef;--soft:#f6f8fb;--ok:#1f7a4d;--okbg:#e6f4ec;--bad:#b3261e;--badbg:#fbe9e7;--warn:#9a6700;--warnbg:#fff4d6;--q:#2b4fb3;--qbg:#e8eefc;--mut:#6b7591}
-*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,-apple-system,sans-serif;color:var(--navy);background:#fff}
+:root{--navy:#1c2333;--acc:#1c2333;--bg:#fafaf8;--navy2:#2b3f73;--line:#e3e7ef;--soft:#f6f8fb;--ok:#1f7a4d;--okbg:#e6f4ec;--bad:#b3261e;--badbg:#fbe9e7;--warn:#9a6700;--warnbg:#fff4d6;--q:#2b4fb3;--qbg:#e8eefc;--mut:#6b7591}
+*{box-sizing:border-box}body{margin:0;font:14px/1.5 Inter,system-ui,-apple-system,sans-serif;color:var(--navy);background:var(--bg);-webkit-font-smoothing:antialiased}
+.btn,nav button,textarea,input,select,.chip,.card,.kpi div,.side,#chat{background-color:#fff}
 header{display:flex;align-items:center;gap:14px;padding:12px 24px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#fff;z-index:5;flex-wrap:wrap}
 header b{font-size:16px;letter-spacing:.5px}nav{display:flex;gap:4px}
 nav button,.btn{border:1px solid var(--line);background:#fff;color:var(--navy);padding:7px 12px;border-radius:8px;cursor:pointer;font:inherit;white-space:nowrap}
@@ -93,16 +95,17 @@ th{font-weight:600;background:var(--soft);font-size:13px;cursor:default}th[data-
 }
 [hidden]{display:none!important}
 #app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
-#side{position:sticky;top:0;height:100vh;overflow:auto;background:var(--navy);color:#fff;padding:18px 14px;display:flex;flex-direction:column;gap:8px;z-index:12}
-#side .brand{font-size:18px;font-weight:800;letter-spacing:.3px;margin:2px 4px 10px}#side .brand span{opacity:.6;font-weight:600}
-#side .slbl{font-size:11px;letter-spacing:.8px;text-transform:uppercase;opacity:.55;margin:8px 4px 0}
-#side nav{display:flex;flex-direction:column;gap:2px}
-#side nav button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:transparent;border:0;color:#dfe5f5;padding:10px 12px;border-radius:9px;font-size:14.5px}
+#side{position:sticky;top:0;height:100vh;overflow:auto;background:var(--bg);color:var(--navy);border-right:1px solid var(--line);padding:18px 14px;display:flex;flex-direction:column;gap:8px;z-index:12}
+#side .brand{font-size:17px;font-weight:700;letter-spacing:.3px;margin:2px 4px 10px}#side .brand span{opacity:.6;font-weight:600}
+#side .slbl{font-size:11px;letter-spacing:.8px;text-transform:uppercase;color:var(--mut);margin:8px 4px 0}
+#side nav,#prjs{display:flex;flex-direction:column;gap:2px}
+#side nav button,#prjs button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:transparent;border:0;color:#3d4559;padding:9px 12px;border-radius:8px;font-size:14px}
 #side nav button i{font-style:normal;width:20px;text-align:center}
-#side nav button:hover{background:rgba(255,255,255,.08)}#side nav button.on{background:#fff;color:var(--navy);font-weight:700}
-#side .btn{background:rgba(255,255,255,.08);color:#fff;border-color:rgba(255,255,255,.15);width:100%}
-#side select{background:#fff}#side .row .btn{width:auto;flex:none}#side #acct{color:#c9d1e6;font-size:12px;padding:0 4px}
-#topbar{display:flex;align-items:center;gap:12px;padding:14px 24px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#fff;z-index:5}
+#side nav button:hover,#prjs button:hover{background:#eef0f3}#side nav button.on,#prjs button.on{background:#fff;color:var(--navy);font-weight:600;box-shadow:0 0 0 1px var(--line)}
+#prjs button .dot{width:9px;height:9px;border-radius:50%;flex:none}#prjs button.on{box-shadow:0 0 0 1px var(--line),inset 3px 0 0 var(--acc)}
+#side .btn{width:100%}
+#side select{background:#fff}#side .row .btn{width:auto;flex:none}#side #acct{color:var(--mut);font-size:12px;padding:0 4px}
+#topbar{display:flex;align-items:center;gap:12px;padding:14px 24px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
 #topbar b{font-size:18px}#burger{display:none}
 #sshade{display:none}
 @media(max-width:900px){
@@ -123,7 +126,7 @@ th{font-weight:600;background:var(--soft);font-size:13px;cursor:default}th[data-
 <aside id="side">
   <div class="brand">Stüdyo <span>Panel</span></div>
   <label class="slbl">Proje</label>
-  <div class="row" style="flex-wrap:nowrap"><select id="prj" title="Proje" onchange="setPrj(this.value)" style="flex:1;font-weight:700"></select><button class="btn sm" onclick="newPrj()" title="Yeni proje">＋</button></div>
+  <div id="prjs"></div><button class="btn sm" onclick="newPrj()" title="Yeni proje" style="text-align:left">＋ Yeni proje</button>
   <label class="slbl">Menü</label>
   <nav><button data-t="studio"><i>💬</i>Stüdyo</button><button data-t="posts" class="on"><i>🎬</i>Gönderiler</button><button data-t="cal"><i>📅</i>Takvim</button><button data-t="stats"><i>📊</i>Performans</button><button data-t="growth"><i>📈</i>Büyüme</button><button data-t="plan"><i>🗓️</i>Planlama</button><button data-t="logs"><i>🧾</i>Loglar</button></nav>
   <span class="sp"></span>
@@ -221,9 +224,9 @@ sb.from=t=>{const q=_from(t);if(!PT.has(t))return q;const add=o=>Array.isArray(o
 async function loadPrj(){
   const {data}=await _from('projects').select('*').order('created_at');PROJECTS=data||[];
   if(!PROJECTS.find(p=>p.id===PRJ))PRJ=PROJECTS[0]?.id||'saat101';
-  $('#prj').innerHTML=PROJECTS.map(p=>`<option value="${p.id}" ${p.id===PRJ?'selected':''}>${esc(p.name)}${p.active?'':' (pasif)'}</option>`).join('');
+  $('#prjs').innerHTML=PROJECTS.map(p=>`<button data-p="${p.id}" class="${p.id===PRJ?'on':''}" onclick="setPrj('${p.id}')"><span class="dot" style="background:${esc(p.color||'#294453')}"></span>${esc(p.name)}${p.active?'':' <small class=muted>(pasif)</small>'}</button>`).join('');
   const cur=PROJECTS.find(p=>p.id===PRJ);document.title=(cur?.name||'Stüdyo')+' · Yönetim Paneli';
-  document.documentElement.style.setProperty('--navy',cur?.color||'#14234a');
+  document.documentElement.style.setProperty('--acc',cur?.color||'#1c2333');window.PRJNAME=cur?.name||'';
 }
 function setPrj(id){localStorage.setItem('prj',id);location.reload()}
 async function newPrj(){
@@ -514,7 +517,7 @@ async function stSend(t){
 }
 async function stPost(id){if(!posts.find(x=>x.id===id))await load();openD(id)}
 document.addEventListener('keydown',e=>{if(e.target.id==='stm'&&e.key==='Enter'&&!e.shiftKey&&matchMedia('(pointer:fine)').matches){e.preventDefault();stSend()}});
-async function start(){$('#login').remove();$('#app').hidden=false;await loadPrj();const sel=$('#prj');$('#prjname').textContent=sel.options[sel.selectedIndex]?.text||'';await load();try{const t=localStorage.getItem('tab');t&&t!=='posts'&&document.querySelector(`nav button[data-t=${t}]`)?.click()}catch(e){};loadTT().then(()=>{});setInterval(()=>{if(!$('#drawer').classList.contains('open'))load()},60000)}
+async function start(){$('#login').remove();$('#app').hidden=false;await loadPrj();$('#prjname').textContent=window.PRJNAME||'';await load();try{const t=localStorage.getItem('tab');t&&t!=='posts'&&document.querySelector(`nav button[data-t=${t}]`)?.click()}catch(e){};loadTT().then(()=>{});setInterval(()=>{if(!$('#drawer').classList.contains('open'))load()},60000)}
 sb.auth.getSession().then(({data})=>data.session?start():$('#login').hidden=false);
 </script>
 </body>
