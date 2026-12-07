@@ -341,7 +341,7 @@ document.addEventListener('change',e=>{const k=e.target.dataset?.tt;if(!k||k==='
 /* ---------- Veri ---------- */
 async function load(){
   const [p,m,a,s]=await Promise.all([
-    sb.from('posts').select('*,videos(title,storage_path,duration_s,size_bytes,category,format,hook)'),
+    sb.from('posts').select('*,videos(title,storage_path,duration_s,size_bytes,category,format,hook,kind,images)'),
     sb.from('latest_metrics').select('*'), sb.from('accounts').select('platform,username'), sb.from('settings').select('*')]);
   posts=p.data||[]; metrics=Object.fromEntries((m.data||[]).map(x=>[x.post_id,x])); settings=Object.fromEntries((s.data||[]).map(x=>[x.key,x.value]));
   const tk=(a.data||[]).find(y=>y.platform==='tiktok');$('#acct').textContent=`IG: Upload-Post · TikTok: ${tk?tk.username||'bağlı':'bağlı değil'}`;
@@ -365,25 +365,25 @@ function render(){
   $('#empty').hidden=rows.length>0;
   $('#list').innerHTML=rows.map(p=>{const mt=metrics[p.id];return `<tr class="r">
     <td><input type="checkbox" data-id="${p.id}" ${sel.has(p.id)?'checked':''}></td>
-    <td><b style="cursor:pointer" onclick="openD('${p.id}')">${esc(p.videos?.title)}</b>${fmtOf(p.videos)?` <span class="muted">${[fmtOf(p.videos),p.videos?.category].filter(Boolean).join(' · ')}</span>`:''}${p.last_error&&p.status==='failed'?`<div class="err">${esc(p.last_error).slice(0,120)}</div>`:''}</td>
+    <td><b style="cursor:pointer" onclick="openD('${p.id}')">${esc(p.videos?.title)}</b>${p.videos?.kind==='carousel'?' <span class="muted">Karusel</span>':''}${fmtOf(p.videos)?` <span class="muted">${[fmtOf(p.videos),p.videos?.category].filter(Boolean).join(' · ')}</span>`:''}${p.last_error&&p.status==='failed'?`<div class="err">${esc(p.last_error).slice(0,120)}</div>`:''}</td>
     <td><span class="pl">${p.platform==='tiktok'?'TikTok':'Instagram'}</span></td>
     <td>${label(p)}</td>
     <td class="hide-sm">${nf(mt?.views)}</td>
     <td class="hide-sm muted">${mt?`♥ ${nf(mt.likes)} · 💬 ${nf(mt.comments)} · 🔖 ${nf(mt.saves)}`:''}</td>
-    <td style="text-align:right;white-space:nowrap"><button class="btn sm" onclick="openD('${p.id}')">Düzenle</button> <button class="btn sm" onclick="openVideo('${p.id}')">Video</button>${p.permalink?` <a class="btn sm" href="${esc(p.permalink)}" target="_blank">Gönderi ↗</a>`:''}</td></tr>`}).join('');
+    <td style="text-align:right;white-space:nowrap"><button class="btn sm" onclick="openD('${p.id}')">Düzenle</button> <button class="btn sm" onclick="openVideo('${p.id}')">${p.videos?.kind==='carousel'?'Görseller':'Video'}</button>${p.permalink?` <a class="btn sm" href="${esc(p.permalink)}" target="_blank">Gönderi ↗</a>`:''}</td></tr>`}).join('');
   $('#list').querySelectorAll('input[type=checkbox]').forEach(c=>c.onchange=()=>{c.checked?sel.add(c.dataset.id):sel.delete(c.dataset.id);$('#selc').textContent=sel.size+' seçili'});
   $('#selc').textContent=sel.size+' seçili';
 }
 $('#all').onchange=e=>{filtered().forEach(p=>e.target.checked?sel.add(p.id):sel.delete(p.id));render()};
 document.querySelectorAll('th[data-s]').forEach(th=>th.onclick=()=>{sortD=sortK===th.dataset.s?-sortD:1;sortK=th.dataset.s;render()});
 function clearF(){fst='';['#fq','#ffrom','#fto'].forEach(s=>$(s).value='');$('#fpl').value='';render()}
-async function openVideo(id){const p=posts.find(x=>x.id===id);const w=window.open('about:blank','_blank');const {data}=await sb.storage.from('videos').createSignedUrl(p.videos.storage_path,3600);w.location=data.signedUrl}
+async function openVideo(id){const p=posts.find(x=>x.id===id);const w=window.open('about:blank','_blank');if(p.videos.kind==='carousel'){const {data}=await sb.storage.from('videos').createSignedUrls(p.videos.images,3600);w.document.title=p.videos.title;w.document.body.style.cssText='margin:0;background:#111;display:flex;gap:12px;overflow-x:auto;padding:16px;align-items:center;min-height:100vh;box-sizing:border-box';w.document.body.innerHTML=data.map((d,i)=>`<figure style="margin:0;flex:0 0 auto;text-align:center;color:#aaa;font:13px sans-serif"><img src="${d.signedUrl}" style="height:82vh;border-radius:6px;display:block"><figcaption>${i+1}/${data.length}</figcaption></figure>`).join('');return}const {data}=await sb.storage.from('videos').createSignedUrl(p.videos.storage_path,3600);w.location=data.signedUrl}
 
 /* ---------- Düzenleme çekmecesi ---------- */
 function openD(id){
   const p=posts.find(x=>x.id===id),ed=editable(p),D=$('#drawer'),mt=metrics[p.id];
   D.innerHTML=`<div class="row"><b style="flex:1;font-size:16px">${esc(p.videos?.title)}</b><button class="btn sm" onclick="closeD()">✕</button></div>
-    <div class="row">${label(p)}<span class="pl">${p.platform==='tiktok'?'TikTok':'Instagram'}</span><span class="muted">${p.videos?.duration_s?Math.round(p.videos.duration_s)+' sn':''}${p.attempts?' · deneme '+p.attempts:''}</span></div>
+    <div class="row">${label(p)}<span class="pl">${p.platform==='tiktok'?'TikTok':'Instagram'}</span><span class="muted">${p.videos?.kind==='carousel'?'Karusel · '+(p.videos.images?.length||0)+' görsel':p.videos?.duration_s?Math.round(p.videos.duration_s)+' sn':''}${p.attempts?' · deneme '+p.attempts:''}</span></div>
     ${p.last_error&&p.status!=='published'?`<div class="err">${esc(p.last_error)}</div>`:''}
     ${mt?`<div class="muted">👁 ${nf(mt.views)} · erişim ${nf(mt.reach)} · ♥ ${nf(mt.likes)} · 💬 ${nf(mt.comments)} · ↗ ${nf(mt.shares)} · 🔖 ${nf(mt.saves)}</div>`:''}
     <label class="muted">Platform</label><select data-k="platform" ${p.status==='draft'?'':'disabled'}><option value="instagram" ${p.platform==='instagram'?'selected':''}>Instagram</option><option value="tiktok" ${p.platform==='tiktok'?'selected':''}>TikTok</option></select>
@@ -401,7 +401,7 @@ function openD(id){
       ${p.status!=='canceled'?`<button class="btn sm" data-a="dup">Diğer platforma kopyala</button>`:''}
       ${ed?`<button class="btn sm danger" data-a="cancel">İptal</button>`:''}
       ${p.status==='canceled'?`<button class="btn sm" data-a="restore">Taslağa al</button>`:''}
-      <button class="btn sm" onclick="openVideo('${p.id}')">Videoyu aç</button>
+      <button class="btn sm" onclick="openVideo('${p.id}')">${p.videos?.kind==='carousel'?'Karuseli aç':'Videoyu aç'}</button>
       ${p.permalink?`<a class="btn sm" href="${esc(p.permalink)}" target="_blank">Gönderiyi aç ↗</a>`:''}</div>`;
   const cc=()=>{$('#cc').textContent=`${D.querySelector('[data-k=caption]').value.length+D.querySelector('[data-k=hashtags]').value.length+2}/2200 karakter`};cc();
   D.querySelectorAll('textarea').forEach(t=>t.oninput=cc);
