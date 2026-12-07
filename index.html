@@ -152,7 +152,7 @@ body{background:#f4f5f8}#topbar{background:#f4f5f8}
 <body>
 <div id="login" hidden>
   <h2>Stüdyo Yönetim Paneli</h2>
-  <input id="em" type="email" placeholder="E-posta"><input id="pw" type="password" placeholder="Şifre">
+  <input id="em" type="text" autocomplete="username" placeholder="Kullanıcı adı veya e-posta"><input id="pw" type="password" placeholder="Şifre">
   <button class="btn pri" onclick="login()">Giriş</button><div id="lerr" class="err"></div>
 </div>
 <div id="app" hidden>
@@ -311,7 +311,7 @@ const label=p=>{const w=p.status==='published'?p.published_at:p.scheduled_at;ret
 const editable=p=>['draft','approved','failed'].includes(p.status);
 const slots=()=>JSON.parse(settings.ig_slots||'["12:00","16:00","20:00"]');
 
-async function login(){const {error}=await sb.auth.signInWithPassword({email:$('#em').value,password:$('#pw').value});error?$('#lerr').textContent=error.message:start()}
+async function login(){const u=$('#em').value.trim().toLowerCase();const {error}=await sb.auth.signInWithPassword({email:u.includes('@')?u:u+'@panel.studio',password:$('#pw').value});error?$('#lerr').textContent=error.message:start()}
 async function api(body){const {data,error}=await sb.functions.invoke('api',{body:{project:PRJ,...body}});if(error){const m=(await error.context?.json?.().catch(()=>null))?.error||error.message;toast('Hata: '+m);throw error}return data}
 async function connect(a){const {url}=await api({action:a});window.open(url,'_blank')}
 
