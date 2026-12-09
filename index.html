@@ -39,6 +39,7 @@ th{font-weight:600;background:var(--soft);font-size:13px;cursor:default}th[data-
 .day .n{font-weight:600;margin-bottom:3px;display:flex;justify-content:space-between}
 .ev{padding:3px 5px;border-radius:5px;margin-bottom:3px;cursor:pointer;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .ev[draggable=true]{cursor:grab}
+.ev{display:flex;align-items:center;gap:5px}.ev .th{width:22px;height:39px;object-fit:cover;border-radius:3px;flex:none;background:#e6e9f0}.ev .tx{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .side{border:1px solid var(--line);border-radius:10px;padding:10px;max-height:78vh;overflow:auto}.side .ev{background:var(--soft)}
 /* Çekmece */
 #drawer{position:fixed;top:0;right:0;width:min(520px,100vw);height:100vh;background:#fff;border-left:1px solid var(--line);box-shadow:-8px 0 30px rgba(20,35,74,.08);transform:translateX(105%);transition:transform .2s;z-index:20;overflow:auto;padding:18px;display:flex;flex-direction:column;gap:10px}
@@ -467,6 +468,7 @@ async function uploadFiles(files){
 }
 
 /* ---------- Takvim (ay görünümü, sürükle-bırak) ---------- */
+const th=p=>`<img class="th" loading="lazy" src="thumbs/${p.video_id}.jpg" alt="" onerror="this.style.visibility='hidden'">`;
 function renderCal(){
   const t=new Date(Date.now()+3*3600e3),y=t.getUTCFullYear(),m=t.getUTCMonth()+mo,first=new Date(Date.UTC(y,m,1)),mon=new Date(first.getTime()-((first.getUTCDay()+6)%7)*864e5);
   $('#mol').textContent=first.toLocaleDateString('tr-TR',{timeZone:'UTC',month:'long',year:'numeric'});
@@ -475,9 +477,9 @@ function renderCal(){
   for(let i=0;i<42;i++){const d=new Date(mon.getTime()+i*864e5),key=d.toISOString().slice(0,10);if(i>=35&&d.getUTCMonth()!==first.getUTCMonth())break;
     const evs=posts.filter(p=>p.status!=='canceled'&&loc(p.status==='published'?p.published_at:p.scheduled_at).slice(0,10)===key).sort((a,b)=>when(a)-when(b));
     h+=`<div class="day ${d.getUTCMonth()!==first.getUTCMonth()?'out':''} ${key===today?'today':''}" data-day="${key}"><div class="n"><span>${d.getUTCDate()}</span><span class="muted">${evs.length?evs.length:''}</span></div>
-      ${evs.map(p=>`<div class="ev l-${p.status}" draggable="${editable(p)}" data-id="${p.id}" title="${esc(p.videos?.title)} — ${ST[p.status]}" onclick="openD('${p.id}')">${loc(p.status==='published'?p.published_at:p.scheduled_at).slice(11)} ${p.platform==='tiktok'?'♪':''}${esc(p.videos?.title)}</div>`).join('')}</div>`}
+      ${evs.map(p=>`<div class="ev l-${p.status}" draggable="${editable(p)}" data-id="${p.id}" title="${esc(p.videos?.title)} — ${ST[p.status]}" onclick="openD('${p.id}')">${th(p)}<span class="tx">${loc(p.status==='published'?p.published_at:p.scheduled_at).slice(11)} ${p.platform==='tiktok'?'♪':''}${esc(p.videos?.title)}</span></div>`).join('')}</div>`}
   C.innerHTML=h;
-  $('#unsched').innerHTML=posts.filter(p=>p.status==='draft'&&!p.scheduled_at).map(p=>`<div class="ev" draggable="true" data-id="${p.id}" onclick="openD('${p.id}')">${p.platform==='tiktok'?'♪ ':''}${esc(p.videos?.title)}</div>`).join('')||'<div class="muted">Yok</div>';
+  $('#unsched').innerHTML=posts.filter(p=>p.status==='draft'&&!p.scheduled_at).map(p=>`<div class="ev" draggable="true" data-id="${p.id}" onclick="openD('${p.id}')">${th(p)}<span class="tx">${p.platform==='tiktok'?'♪ ':''}${esc(p.videos?.title)}</span></div>`).join('')||'<div class="muted">Yok</div>';
   document.querySelectorAll('.ev[draggable=true]').forEach(e=>e.ondragstart=ev=>ev.dataTransfer.setData('id',e.dataset.id));
   C.querySelectorAll('.day').forEach(d=>{d.ondragover=e=>{e.preventDefault();d.classList.add('over')};d.ondragleave=()=>d.classList.remove('over');
     d.ondrop=async e=>{e.preventDefault();d.classList.remove('over');const p=posts.find(x=>x.id===e.dataTransfer.getData('id'));if(!p)return;
